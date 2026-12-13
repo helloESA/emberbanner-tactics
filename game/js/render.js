@@ -777,14 +777,33 @@ function drawIntro(ctx, G, ui, t) {
   paintSky(ctx, t); drawBoard(ctx, G, { ...ui, reach: null, attackTiles: null, path: null }, t);
   ctx.fillStyle = 'rgba(26,16,40,0.55)'; ctx.fillRect(0, 0, 1280, 720);
   const m = MISSIONS[G.mission];
-  panel(ctx, 290, 150, 700, 420, 0.98);
-  text(ctx, 'MISSION ' + (G.mission + 1) + ' OF 12', 640, 196, 17, '#a8722a', 'center', 600);
-  text(ctx, m.name, 640, 238, 44, '#8a2e2e', 'center');
-  text(ctx, 'Objective: ' + objectiveText(G) + '   ·   Reward ' + m.gold + 'g', 640, 282, 19, '#6b4a26', 'center', 600);
-  wrap(ctx, m.intro, 360, 336, 560, 20, '#5a3d20', 30);
-  text(ctx, '⚑ Plant banners: allies within 2 tiles gain +2 ATK/DEF and heal each round.', 640, 452, 16.5, '#2a7a5e', 'center', 600);
-  text(ctx, 'The Court will tear them down if it can reach them. Use that.', 640, 478, 16.5, '#2a7a5e', 'center', 600);
-  button(ctx, ui, 470, 496, 340, 56, '⚔  To Battle!', 'beginBattle', { primary: true, size: 24 });
+  const marching = new Set(G.units.filter(u => u.side === 'ally').map(u => u.name));
+  const slots = Math.min(m.deploy.length, G.roster.filter(u => u.alive).length);
+  panel(ctx, 205, 48, 870, 624, 0.98);
+  text(ctx, 'MISSION ' + (G.mission + 1) + ' OF 12', 640, 84, 16, '#a8722a', 'center', 600);
+  text(ctx, m.name, 640, 122, 42, '#8a2e2e', 'center');
+  text(ctx, 'Objective: ' + objectiveText(G) + '   ·   Reward ' + m.gold + 'g', 640, 158, 18, '#6b4a26', 'center', 600);
+  wrap(ctx, m.intro, 292, 192, 696, 19, '#5a3d20', 27);
+  text(ctx, 'CHOOSE YOUR COMPANY — ' + marching.size + ' OF ' + slots + ' MARCH · TAP A HERO TO SWAP',
+    640, 252, 16, '#a8722a', 'center', 600);
+  G.roster.forEach((u, i) => {
+    const x = 224 + (i % 7) * 120, y = 272 + Math.floor(i / 7) * 104;
+    const selected = marching.has(u.name);
+    const hover = ui.hover.x >= x && ui.hover.x <= x + 112 && ui.hover.y >= y && ui.hover.y <= y + 94;
+    ctx.fillStyle = selected ? 'rgba(255,209,102,0.62)' : hover ? 'rgba(255,252,244,0.82)' : 'rgba(255,252,244,0.42)';
+    rr(ctx, x, y, 112, 94, 11); ctx.fill();
+    ctx.strokeStyle = selected ? '#b02e2e' : '#c8ab72'; ctx.lineWidth = selected ? 3 : 1.5; ctx.stroke();
+    drawUnitFigure(ctx, u, x + 56, y + 35, 0.58, t, { dim: !selected || !u.alive });
+    text(ctx, (u.name === 'Sera' ? '⚑ ' : '') + u.name + ' · Lv' + u.lvl, x + 56, y + 68, 14.5,
+      selected ? '#4a2f18' : '#7a6a4d', 'center');
+    text(ctx, u.alive ? (u.promoted ? CLASSES[u.cls].promo : CLASSES[u.cls].name) : 'Fallen',
+      x + 56, y + 85, 11.5, selected ? '#7a5a33' : '#998763', 'center', 500);
+    if (u.alive && u.name !== 'Sera') ui.buttons.push({ x, y, w: 112, h: 94, action: 'toggleDeploy:' + u.name });
+  });
+  text(ctx, '⚑ Plant banners: allies within 2 tiles gain +2 ATK/DEF and heal each round.', 640, 500, 16, '#2a7a5e', 'center', 600);
+  text(ctx, 'The Court will tear them down if it can reach them. Use that.', 640, 524, 16, '#2a7a5e', 'center', 600);
+  button(ctx, ui, 470, 548, 340, 56, '⚔  To Battle!', 'beginBattle',
+    { primary: true, size: 24, disabled: marching.size !== slots });
 }
 
 function drawSummary(ctx, G, ui, t) {

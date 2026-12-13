@@ -1,8 +1,8 @@
 // EMBERBANNER main: screens, input (mouse + keyboard), turn flow, enemy pacing, saves.
-import { CLASSES, ITEMS, MISSIONS } from './data.js';
+import { CLASSES, ITEMS, MISSIONS, RECRUITS } from './data.js';
 import {
   newCampaign, startMission, currentUnit, reachable, attackTiles, forecast, resolveAttack,
-  useSkill, plantBanner, endActivation, aiAct, promote, unitAt, itemById, checkEnd, W, H,
+  useSkill, plantBanner, endActivation, aiAct, promote, unitAt, itemById, checkEnd, makeUnit, W, H,
 } from './engine.js';
 import { drawAll, TILE, BX, BY } from './render.js';
 import { initAudio, toggleMute, sfx } from './audio.js';
@@ -22,7 +22,7 @@ function save() {
   try {
     localStorage.setItem('emberbanner-save', JSON.stringify({
       permadeath: G.permadeath, gold: G.gold, cleared: G.cleared, banners: G.banners,
-      inventory: G.inventory, fallen: G.fallen,
+      inventory: G.inventory, fallen: G.fallen, deployNames: G.deployNames,
       roster: G.roster.map(u => ({ name: u.name, cls: u.cls, lvl: u.lvl, exp: u.exp, hp: u.hp,
         maxhp: u.maxhp, atk: u.atk, def: u.def, spd: u.spd, mov: u.mov, weapon: u.weapon,
         charm: u.charm, promoted: u.promoted, alive: u.alive })),
@@ -36,7 +36,7 @@ function loadSave() {
     if (!s) return false;
     G = newCampaign(s.permadeath);
     Object.assign(G, { gold: s.gold, cleared: s.cleared, banners: s.banners,
-      inventory: s.inventory, fallen: s.fallen || [] });
+      inventory: s.inventory, fallen: s.fallen || [], deployNames: s.deployNames || [] });
     G.roster = s.roster.map(r => ({ ...r, id: Math.floor(Math.random() * 1e9), side: 'ally',
       x: 0, y: 0, cd: 0, status: {}, acted: false, buffAtk: 0, buffDef: 0, draughts: {}, ai: null, boss: false }));
     return true;
@@ -150,6 +150,26 @@ function doAction(action) {
   else if (action === 'continue') {
     if (loadSave()) { beginMission(Math.min(G.cleared, 11)); sfx.banner(); }
   } else if (action === 'beginBattle') { enterBattle(); sfx.banner(); }
+  else if (action.startsWith('toggleDeploy:')) {
+    const name = action.slice(13);
+    if (name !== 'Sera' && G.screen === 'intro') {
+      const slots = MISSIONS[G.mission].deploy.length;
+      const selected = new Set(G.units.filter(u => u.side === 'ally').map(u => u.name));
+      selected.add('Sera');
+      if (selected.has(name)) selected.delete(name);
+      else if (selected.size < slots) selected.add(name);
+      else {
+        // Tapping a benched hero at a full company swaps out the last
+        // non-Sera pick, so trying a new recruit is always one click.
+        const order = [...selected].filter(n => n !== 'Sera');
+        selected.delete(order[order.length - 1]);
+        selected.add(name);
+      }
+      G.deployNames = G.roster.map(u => u.name).filter(n => selected.has(n));
+      startMission(G, G.mission, G.deployNames);
+      sfx.select(); save();
+    }
+  }
   else if (action === 'help') { ui.help = true; }
   else if (action === 'closeHelp') { ui.help = false; }
   else if (action === 'mute') { ui.muted = toggleMute(); }
@@ -287,6 +307,14 @@ function stageScene(name) {
   const idx = name === 'boss' ? 11 : name === 'skill' ? 9 : 7;
   G.cleared = idx; G.gold = 1730;
   G.roster.forEach(u => { u.lvl += 6; u.maxhp += 12; u.hp = u.maxhp; u.atk += 4; });
+  if (name === 'boss') {
+    for (const rec of Object.values(RECRUITS)) {
+      const u = makeUnit(rec.name, rec.cls, rec.lvl + 3, 'ally', 0, 0);
+      u.maxhp += 10; u.hp = u.maxhp; u.atk += 3;
+      G.roster.push(u);
+    }
+    G.deployNames = ['Sera', 'Bram', 'Yuna', 'Caspian', 'Mira', 'Vesper', 'Piotr', 'Kite'];
+  }
   beginMission(idx);
   if (name === 'boss') return; // intro card over the final map
   G.screen = 'battle'; G.round = 3;

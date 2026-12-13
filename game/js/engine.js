@@ -28,18 +28,34 @@ export function newCampaign(permadeath) {
   return {
     screen: 'title', permadeath: !!permadeath, gold: 900, mission: 0,
     roster: HEROES.map(h => makeUnit(h.name, h.cls, h.lvl, 'ally', 0, 0)),
+    deployNames: HEROES.map(h => h.name),
     inventory: { d01: 3, d02: 1 }, banners: 3, cleared: 0, fallen: [],
     log: [], kills: 0, turns: 0,
   };
 }
 
-export function startMission(G, idx) {
+// The player chooses the company on the mission card. Sera always marches;
+// recruits can replace any other hero, so every class is fieldable.
+export function deployment(G, idx) {
+  const slots = MISSIONS[idx].deploy.length;
+  const alive = G.roster.filter(u => u.alive);
+  const byName = new Map(alive.map(u => [u.name, u]));
+  const chosen = [];
+  const add = u => { if (u && !chosen.includes(u) && chosen.length < slots) chosen.push(u); };
+  add(byName.get('Sera'));
+  for (const name of G.deployNames || []) add(byName.get(name));
+  for (const u of alive) add(u);
+  return chosen;
+}
+
+export function startMission(G, idx, deployNames) {
   const m = MISSIONS[idx];
+  if (deployNames) G.deployNames = [...deployNames];
   G.mission = idx; G.screen = 'intro'; G.round = 1; G.bannersLeft = G.banners;
   G.units = []; G.planted = []; G.floaters = []; G.effects = [];
   G.result = null; G.summary = null; G.missionKills = 0; G.missionGold = 0;
   const deploy = m.deploy;
-  G.roster.filter(u => u.alive).slice(0, deploy.length).forEach((u, i) => {
+  deployment(G, idx).forEach((u, i) => {
     u.x = deploy[i][0]; u.y = deploy[i][1]; u.hp = Math.max(u.hp, Math.ceil(u.maxhp * 0.6));
     if (G.cleared === idx && idx === 0) u.hp = u.maxhp;
     u.cd = 0; u.status = {}; u.buffAtk = 0; u.buffDef = 0; u.draughts = {}; u.acted = false;

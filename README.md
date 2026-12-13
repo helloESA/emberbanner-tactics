@@ -26,7 +26,8 @@ Ashen Court, who tax the valley in grain, then in sons, then in names.
 - Enemy AI that confirms kills, hunts your cleric and dancer, tears down banners,
   and heals its own wounded
 - Optional permadeath, EXP and level-ups, promotions at level 10, recruits who
-  join across the campaign, WebAudio music and effects, keyboard + mouse
+  join across the campaign, and a choose-your-company card before every mission
+  so all 14 classes can take the field; WebAudio music and effects, keyboard + mouse
 
 ## Play
 
