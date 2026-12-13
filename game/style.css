@@ -8,9 +8,14 @@
   src: url('assets/Fredoka-700.ttf') format('truetype');
   font-weight: 700;
 }
+@font-face {
+  font-family: 'Nunito';
+  src: url('assets/Nunito-500.ttf') format('truetype');
+  font-weight: 500 800;
+}
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  background: #241a33;
+  background: radial-gradient(1200px 700px at 50% 30%, #1d2b3a 0%, #0f172a 55%, #0a0f1e 100%);
   min-height: 100vh;
   display: grid;
   place-items: center;

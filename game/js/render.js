@@ -14,12 +14,13 @@ function rr(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 function text(ctx, s, x, y, size, color, align = 'left', weight = 700) {
-  ctx.font = weight + ' ' + size + 'px Fredoka, sans-serif';
+  const face = size < 16.5 ? 'Nunito' : 'Fredoka';
+  ctx.font = weight + ' ' + size + 'px ' + face + ', sans-serif';
   ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
   ctx.fillText(s, x, y);
 }
 function wrap(ctx, s, x, y, maxW, size, color, lh = 22, weight = 500) {
-  ctx.font = weight + ' ' + size + 'px Fredoka, sans-serif';
+  ctx.font = weight + ' ' + size + 'px ' + (size < 16.5 ? 'Nunito' : 'Fredoka') + ', sans-serif';
   const words = s.split(' '); let line = '', yy = y;
   for (const w of words) {
     if (ctx.measureText(line + w).width > maxW && line) {
@@ -82,6 +83,15 @@ function panel(ctx, x, y, w, h, alpha = 0.96) {
   ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 3; rr(ctx, x + 2, y + 2, w - 4, h - 4, 12); ctx.stroke();
   ctx.strokeStyle = '#c9973f'; ctx.lineWidth = 1.4; rr(ctx, x + 8, y + 8, w - 16, h - 16, 9); ctx.stroke();
+  // stitched leather seam + paper grain (skeuomorphic material, not flat fill)
+  ctx.save(); rr(ctx, x + 3, y + 3, w - 6, h - 6, 12); ctx.clip();
+  ctx.fillStyle = 'rgba(122,84,40,0.07)';
+  for (let i = 0; i < Math.floor(w * h / 2600); i++) {
+    ctx.fillRect(x + hash(i * 1.37 + x) * w, y + hash(i * 2.91 + y) * h, 2.2, 1.4);
+  }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(122,84,40,0.55)'; ctx.lineWidth = 1.6; ctx.setLineDash([7, 6]);
+  rr(ctx, x + 13, y + 13, w - 26, h - 26, 8); ctx.stroke(); ctx.setLineDash([]);
   // gilt corner flourishes
   ctx.strokeStyle = '#a8722a'; ctx.lineWidth = 2.4;
   for (const [cx, cy, sx, sy] of [[x + 8, y + 8, 1, 1], [x + w - 8, y + 8, -1, 1], [x + 8, y + h - 8, 1, -1], [x + w - 8, y + h - 8, -1, -1]]) {
@@ -101,11 +111,22 @@ function button(ctx, ui, x, y, w, h, label, action, opts = {}) {
   if (dis) { g.addColorStop(0, '#cfc2a6'); g.addColorStop(1, '#b8a888'); }
   else if (opts.primary) { g.addColorStop(0, hover ? '#f0714f' : '#e2483d'); g.addColorStop(1, '#b02e2e'); }
   else { g.addColorStop(0, hover ? '#fff6e0' : '#f7ead2'); g.addColorStop(1, hover ? '#f0dcb2' : '#e2c892'); }
-  rr(ctx, x, y, w, h, 10); ctx.fillStyle = g; ctx.fill();
-  ctx.strokeStyle = dis ? '#7d7057' : '#8a5a2b'; ctx.lineWidth = 2; ctx.stroke();
-  text(ctx, label, x + w / 2, y + h / 2 - (opts.sub ? 8 : 0), opts.size || 19,
+  const pressed = ui.pressedAction === action;
+  const lift = dis ? 0 : pressed ? 1.5 : hover ? -1.5 : 0;
+  ctx.save();
+  ctx.shadowColor = 'rgba(43,26,12,0.45)'; ctx.shadowBlur = pressed ? 2 : 7;
+  ctx.shadowOffsetY = pressed ? 1 : hover ? 5 : 3;
+  rr(ctx, x, y + lift, w, h, 10); ctx.fillStyle = g; ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = dis ? '#7d7057' : '#8a5a2b'; ctx.lineWidth = 2;
+  rr(ctx, x, y + lift, w, h, 10); ctx.stroke();
+  if (!dis) { // top sheen: tactile material, not flat
+    ctx.fillStyle = 'rgba(255,252,240,0.35)';
+    rr(ctx, x + 3, y + lift + 3, w - 6, Math.max(6, h * 0.34), 7); ctx.fill();
+  }
+  text(ctx, label, x + w / 2, y + lift + h / 2 - (opts.sub ? 8 : 0), opts.size || 19,
     dis ? '#4f422a' : opts.primary ? '#fff8e1' : '#4a2f18', 'center');
-  if (opts.sub) text(ctx, opts.sub, x + w / 2, y + h / 2 + 13, 13, dis ? '#4f422a' : opts.primary ? '#ffe5c2' : '#7a5a33', 'center', 500);
+  if (opts.sub) text(ctx, opts.sub, x + w / 2, y + lift + h / 2 + 13, 13, dis ? '#4f422a' : opts.primary ? '#ffe5c2' : '#7a5a33', 'center', 500);
   if (!dis) ui.buttons.push({ x, y, w, h, action });
 }
 
@@ -474,6 +495,11 @@ function drawBanner(ctx, b, t) {
   ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(cx, base - 71, 4, 0, 7); ctx.fill();
 }
 
+function statusPip(ctx, cx, cy, color, letter) {
+  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(cx, cy, 8, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#fff8e1'; ctx.lineWidth = 1.6; ctx.stroke();
+  text(ctx, letter, cx, cy + 0.5, 10.5, '#ffffff', 'center');
+}
 function hpBar(ctx, u, px, py) {
   const w = 46, frac = Math.max(0, u.hp / u.maxhp);
   ctx.fillStyle = 'rgba(25,18,36,0.75)'; rr(ctx, px - w / 2, py, w, 8, 4); ctx.fill();
@@ -556,8 +582,8 @@ function drawBoard(ctx, G, ui, t) {
     text(ctx, 'Lv' + u.lvl, px + 19, py + 11.5, 12.5, '#ffe9b8', 'center');
     if (u.boss) text(ctx, '♛', px + TILE - 11, py + 12, 19, '#ffd166', 'center');
     let pip = 0;
-    if (u.status.burn) { text(ctx, '🔥', px + 12 + pip * 16, py + 30, 13, '#fff', 'center'); pip++; }
-    if (u.status.root) { text(ctx, '🌿', px + 12 + pip * 16, py + 30, 13, '#fff', 'center'); pip++; }
+    if (u.status.burn) { statusPip(ctx, px + 12 + pip * 16, py + 30, '#e2483d', 'B'); pip++; }
+    if (u.status.root) { statusPip(ctx, px + 12 + pip * 16, py + 30, '#2a9d8f', 'R'); pip++; }
     if (u.cd === 0 && u.side === 'ally') {
       ctx.fillStyle = '#c77dff'; ctx.beginPath(); ctx.arc(px + TILE - 10, py + 30, 4.6, 0, 7); ctx.fill();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
@@ -639,8 +665,8 @@ function unitCard(ctx, G, u, x, y, w) {
   drawUnitFigure(ctx, u, x + 34, y + 48, 0.8, 0, {});
   text(ctx, u.name, x + 66, y + 18, 20, '#4a2f18');
   text(ctx, (u.promoted ? c.promo : c.name) + ' · Lv' + u.lvl + ' · ' + c.affinity, x + 66, y + 39, 13.5, '#7a5a33', 'left', 500);
-  text(ctx, 'HP ' + u.hp + '/' + u.maxhp + '  ATK ' + effAtk(G, u) + '  DEF ' + effDef(G, u) +
-    '  SPD ' + u.spd + '  MOV ' + u.mov, x + 66, y + 58, 12.5, '#4a2f18', 'left', 600);
+  text(ctx, 'HP ' + u.hp + '/' + u.maxhp + ' ATK ' + effAtk(G, u) + ' DEF ' + effDef(G, u) +
+    ' SPD ' + u.spd + ' MOV ' + u.mov, x + 66, y + 58, 12.5, '#4a2f18', 'left', 600);
   text(ctx, itemById(u.weapon).name + (u.charm ? ' · ' + itemById(u.charm).name : '') +
     '  ·  ' + c.skill.name + (u.cd ? ' (' + u.cd + ')' : ' ready'), x + 66, y + 76, 12.5, '#7a5a33', 'left', 500);
 }
@@ -649,7 +675,7 @@ function drawSidePanel(ctx, G, ui, t) {
   const x = 940, w = 324;
   panel(ctx, x, 10, w, 700, 0.96);
   const cur = currentUnit(G);
-  text(ctx, '⚑ Banners ' + G.bannersLeft + '   🪙 ' + G.gold + 'g', x + 20, 34, 18, '#8a2e2e');
+  text(ctx, '⚑ Banners ' + G.bannersLeft + '   Gold ' + G.gold + 'g', x + 20, 34, 18, '#8a2e2e');
   text(ctx, G.permadeath ? 'PERMADEATH' : 'Casual', x + w - 20, 34, 14, '#7a5a33', 'right', 500);
   let y = 52;
   if (cur) { unitCard(ctx, G, cur, x + 14, y, w - 28); y += 96; }
@@ -863,8 +889,8 @@ function drawSummary(ctx, G, ui, t) {
 function drawShop(ctx, G, ui, t) {
   paintSky(ctx, t);
   panel(ctx, 30, 24, 1220, 672, 0.97);
-  text(ctx, '🏕 Camp & Market', 64, 64, 34, '#8a2e2e');
-  text(ctx, 'Mission ' + (G.cleared + 1) + ' awaits · 🪙 ' + G.gold + 'g · ⚑ banners ' + G.banners,
+  text(ctx, 'Camp & Market', 64, 64, 34, '#8a2e2e');
+  text(ctx, 'Mission ' + (G.cleared + 1) + ' awaits · Gold ' + G.gold + 'g · ⚑ banners ' + G.banners,
     1216, 64, 19, '#6b4a26', 'right', 600);
   // roster column
   text(ctx, 'COMPANY — click to select, then buy to equip', 64, 102, 15, '#8a5a1d', 'left', 600);

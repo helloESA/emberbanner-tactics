@@ -13,7 +13,7 @@ let G = newCampaign(false);
 const ui = {
   buttons: [], hover: { x: -1, y: -1 }, hoverUnit: null, hoverTile: null,
   reach: null, attackTiles: null, path: null, cursor: null,
-  permadeath: false, help: false, muted: false, shopSel: null, shopMsg: '', deployCursor: 1,
+  permadeath: false, help: false, muted: false, shopSel: null, shopMsg: '', deployCursor: 1, pressedAction: null,
   hasSave: !!localStorage.getItem('emberbanner-save'),
 };
 let aiTimer = null, staged = false;
@@ -257,6 +257,12 @@ canvas.addEventListener('mousemove', e => {
     } else ui.path = null;
   }
 });
+canvas.addEventListener('mousedown', e => {
+  const { mx, my } = tileFromEvent(e);
+  const b = [...ui.buttons].reverse().find(b => mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h);
+  ui.pressedAction = b ? b.action : null;
+});
+window.addEventListener('mouseup', () => { ui.pressedAction = null; });
 canvas.addEventListener('click', e => {
   initAudio();
   const { x, y, mx, my } = tileFromEvent(e);
