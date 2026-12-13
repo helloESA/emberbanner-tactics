@@ -71,7 +71,7 @@ function paintSky(ctx, t) {
   // drifting brush clouds
   ctx.globalAlpha = 0.5;
   for (let i = 0; i < 7; i++) {
-    const cx = ((hash(i * 7) * 1400 + t * (4 + i)) % 1500) - 100, cy = 40 + hash(i * 13) * 170;
+    const cx = 720 + ((hash(i * 7) * 700 + t * (4 + i)) % 760), cy = 36 + hash(i * 13) * 210;
     ctx.fillStyle = i % 2 ? '#f2a65a' : '#e88ca0';
     for (let j = 0; j < 5; j++) {
       ctx.beginPath();
@@ -800,7 +800,7 @@ function drawTitle(ctx, G, ui, t) {
   ctx.quadraticCurveTo(420, 500, 820, 556); ctx.quadraticCurveTo(1100, 590, 1280, 548);
   ctx.lineTo(1280, 720); ctx.fill();
   for (let i = 0; i < 9; i++) {
-    const hx = 60 + i * 140 + hash(i * 7) * 40, hy = 566 + hash(i * 3) * 26, s = 0.8 + hash(i) * 0.5;
+    const hx = 60 + i * 140 + hash(i * 7) * 40, hy = 596 + hash(i * 3) * 20, s = 0.8 + hash(i) * 0.5;
     ctx.fillStyle = '#1b1229';
     ctx.fillRect(hx, hy, 54 * s, 40 * s);
     ctx.beginPath(); ctx.moveTo(hx - 6 * s, hy); ctx.lineTo(hx + 27 * s, hy - 26 * s);
@@ -813,22 +813,22 @@ function drawTitle(ctx, G, ui, t) {
   const fake = (cls, name) => ({ cls, name, side: 'ally', id: cls.length * 3, lvl: 5, hp: 1, maxhp: 1, status: {} });
   const line = ['knight', 'archer', 'bannerlord', 'mage', 'griffin'];
   line.forEach((cls, i) => {
-    drawUnitFigure(ctx, fake(cls), 880 + (i - 2) * 118, 470 + Math.abs(i - 2) * 14, 1.9, t, { idle: true });
+    drawUnitFigure(ctx, fake(cls), 880 + (i - 2) * 118, 478, cls === 'griffin' ? 1.78 : 1.9, t, { idle: true });
   });
   text(ctx, 'EMBERBANNER', 70, 120, 92, '#fff3d6');
   ctx.font = '700 92px Fredoka, sans-serif';
   ctx.strokeStyle = 'rgba(90,30,30,0.65)'; ctx.lineWidth = 3;
   ctx.strokeText('EMBERBANNER', 70, 120);
-  text(ctx, 'every banner you plant turns the tide', 74, 178, 30, '#ffd9a0', 'left', 600);
-  text(ctx, '14 classes · 12 missions · 36 arms & charms · 49 named foes', 74, 222, 21, '#f7ead2', 'left', 600);
-  text(ctx, 'terrain, affinity, flanking, promotions — and a forecast before every strike', 74, 252, 18, '#e8cfae', 'left', 500);
-  panel(ctx, 66, 288, 470, 344, 0.95);
-  let y = 322;
-  for (const line2 of LORE) { y = wrap(ctx, line2, 96, y, 412, 16.5, '#5a3d20', 23); }
-  button(ctx, ui, 96, 518, 410, 50, '⚑  New Campaign', 'newCampaign', { primary: true, size: 23 });
-  button(ctx, ui, 96, 576, 198, 42, ui.permadeath ? '☠ Permadeath: ON' : 'Casual: fallen return', 'togglePerma', { size: 15 });
-  button(ctx, ui, 308, 576, 198, 42, '? How to play', 'help', { size: 16 });
-  if (ui.hasSave) button(ctx, ui, 880, 600, 330, 52, 'Continue campaign →', 'continue', { primary: true, size: 21 });
+  text(ctx, 'every banner you plant turns the tide', 70, 178, 30, '#ffd9a0', 'left', 600);
+  text(ctx, '14 classes · 12 missions · 36 arms & charms · 49 named foes', 70, 222, 21, '#f7ead2', 'left', 600);
+  text(ctx, 'terrain, affinity, flanking, promotions — and a forecast before every strike', 70, 252, 18, '#e8cfae', 'left', 500);
+  panel(ctx, 70, 280, 470, 360, 0.95);
+  let y = 312;
+  for (const line2 of LORE) { y = wrap(ctx, line2, 100, y, 410, 15.5, '#5a3d20', 21); }
+  button(ctx, ui, 100, 532, 410, 50, '⚑  New Campaign', 'newCampaign', { primary: true, size: 23 });
+  button(ctx, ui, 100, 590, 198, 42, ui.permadeath ? '☠ Permadeath: ON' : 'Casual: fallen return', 'togglePerma', { size: 15 });
+  button(ctx, ui, 312, 590, 198, 42, '? How to play', 'help', { size: 16 });
+  if (ui.hasSave) button(ctx, ui, 880, 588, 330, 52, 'Continue campaign →', 'continue', { primary: true, size: 21 });
   text(ctx, 'Mouse + keyboard · Enter new campaign · C continue · H help · P permadeath', 640, 694, 15, 'rgba(247,234,210,0.85)', 'center', 500);
 }
 
