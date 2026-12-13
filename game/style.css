@@ -25,3 +25,13 @@ body {
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
   cursor: pointer;
 }
+
+#game:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
+#rotate-hint {
+  display: none; color: #f7ead2; text-align: center;
+  font-size: 17px; line-height: 1.45; padding: 18px 22px 4px;
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  body { place-items: start center; }
+  #rotate-hint { display: block; }
+}

@@ -13,10 +13,11 @@ let G = newCampaign(false);
 const ui = {
   buttons: [], hover: { x: -1, y: -1 }, hoverUnit: null, hoverTile: null,
   reach: null, attackTiles: null, path: null, cursor: null,
-  permadeath: false, help: false, muted: false, shopSel: null, shopMsg: '',
+  permadeath: false, help: false, muted: false, shopSel: null, shopMsg: '', deployCursor: 1,
   hasSave: !!localStorage.getItem('emberbanner-save'),
 };
 let aiTimer = null, staged = false;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function save() {
   try {
@@ -273,6 +274,48 @@ window.addEventListener('keydown', e => {
   const cur = G.units ? currentUnit(G) : null;
   if (!ui.cursor && cur) ui.cursor = { x: cur.x, y: cur.y };
   const k = e.key.toLowerCase();
+  if (ui.help && (k === 'enter' || k === ' ')) { e.preventDefault(); ui.help = false; return; }
+  if (G.screen === 'title') {
+    if (k === 'enter') doAction('newCampaign');
+    else if (k === 'c' && ui.hasSave) doAction('continue');
+    else if (k === 'h') doAction('help');
+    else if (k === 'p') doAction('togglePerma');
+    return;
+  }
+  if (G.screen === 'intro') {
+    const n = G.roster.length;
+    if (k === 'arrowleft' || k === 'a') ui.deployCursor = (ui.deployCursor + n - 1) % n;
+    else if (k === 'arrowright' || k === 'd') ui.deployCursor = (ui.deployCursor + 1) % n;
+    else if (k === 'arrowup' || k === 'w') ui.deployCursor = (ui.deployCursor + n - 7) % n;
+    else if (k === 'arrowdown' || k === 's') ui.deployCursor = (ui.deployCursor + 7) % n;
+    else if (k === ' ' && G.roster[ui.deployCursor]) {
+      e.preventDefault(); doAction('toggleDeploy:' + G.roster[ui.deployCursor].name);
+    } else if (k === 'enter') doAction('beginBattle');
+    return;
+  }
+  if (G.screen === 'summary' && k === 'enter') {
+    doAction(G.result === 'win' ? (G.mission === 11 ? 'toTitle' : 'toShop') : 'retry');
+    return;
+  }
+  if (G.screen === 'shop') {
+    const idx = Math.max(0, G.roster.indexOf(ui.shopSel));
+    if (k === 'arrowleft' || k === 'a') ui.shopSel = G.roster[(idx + G.roster.length - 1) % G.roster.length];
+    else if (k === 'arrowright' || k === 'd') ui.shopSel = G.roster[(idx + 1) % G.roster.length];
+    else if (k === 'enter') doAction('nextMission');
+    return;
+  }
+  if (G.screen === 'battle' && cur && cur.side === 'ally') {
+    if (G.mode === 'forecast' && k === 'enter') { doAction('confirmAttack'); return; }
+    if (G.mode === 'menu') {
+      const acts = { 1: 'menuAttack', 2: 'menuSkill', 3: 'menuBanner', 4: 'menuItem', 5: 'menuWait' };
+      if (acts[k]) { doAction(acts[k]); return; }
+    }
+    if (G.mode === 'item') {
+      const draughts = ITEMS.filter(i => i.kind === 'draught');
+      const pick = draughts[Number(k) - 1];
+      if (pick) { doAction('useItem:' + pick.id); return; }
+    }
+  }
   if (k === 'escape') {
     if (ui.help) ui.help = false;
     else if (G.mode === 'forecast') doAction('cancelForecast');
@@ -372,7 +415,7 @@ function frame(now) {
     for (const e of G.effects) e.t += dt * (staged ? 0.02 : 1.7);
     G.effects = G.effects.filter(e => e.t < 1);
   }
-  drawAll(ctx, G, ui, now / 1000);
+  drawAll(ctx, G, ui, reducedMotion ? 0 : now / 1000);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

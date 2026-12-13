@@ -98,14 +98,14 @@ function button(ctx, ui, x, y, w, h, label, action, opts = {}) {
   const hover = ui.hover.x >= x && ui.hover.x <= x + w && ui.hover.y >= y && ui.hover.y <= y + h;
   const dis = opts.disabled;
   const g = ctx.createLinearGradient(x, y, x, y + h);
-  if (dis) { g.addColorStop(0, '#b8ab90'); g.addColorStop(1, '#9a8c70'); }
+  if (dis) { g.addColorStop(0, '#cfc2a6'); g.addColorStop(1, '#b8a888'); }
   else if (opts.primary) { g.addColorStop(0, hover ? '#f0714f' : '#e2483d'); g.addColorStop(1, '#b02e2e'); }
   else { g.addColorStop(0, hover ? '#fff6e0' : '#f7ead2'); g.addColorStop(1, hover ? '#f0dcb2' : '#e2c892'); }
   rr(ctx, x, y, w, h, 10); ctx.fillStyle = g; ctx.fill();
   ctx.strokeStyle = dis ? '#7d7057' : '#8a5a2b'; ctx.lineWidth = 2; ctx.stroke();
   text(ctx, label, x + w / 2, y + h / 2 - (opts.sub ? 8 : 0), opts.size || 19,
-    dis ? '#6b5f47' : opts.primary ? '#fff8e1' : '#4a2f18', 'center');
-  if (opts.sub) text(ctx, opts.sub, x + w / 2, y + h / 2 + 13, 13, dis ? '#6b5f47' : opts.primary ? '#ffe5c2' : '#7a5a33', 'center', 500);
+    dis ? '#4f422a' : opts.primary ? '#fff8e1' : '#4a2f18', 'center');
+  if (opts.sub) text(ctx, opts.sub, x + w / 2, y + h / 2 + 13, 13, dis ? '#4f422a' : opts.primary ? '#ffe5c2' : '#7a5a33', 'center', 500);
   if (!dis) ui.buttons.push({ x, y, w, h, action });
 }
 
@@ -481,7 +481,7 @@ function hpBar(ctx, u, px, py) {
   if (u.side === 'ally') { g.addColorStop(0, '#57cc99'); g.addColorStop(1, '#2a9d8f'); }
   else { g.addColorStop(0, '#ff8fa3'); g.addColorStop(1, '#e2483d'); }
   if (frac > 0) { rr(ctx, px - w / 2 + 1.4, py + 1.4, (w - 2.8) * frac, 5.2, 2.6); ctx.fillStyle = g; ctx.fill(); }
-  text(ctx, u.hp + '', px, py + 4, 10.5, '#ffffff', 'center');
+  text(ctx, u.hp + '', px, py + 4, 11.5, '#ffffff', 'center');
 }
 
 function drawBoard(ctx, G, ui, t) {
@@ -549,11 +549,11 @@ function drawBoard(ctx, G, ui, t) {
       ctx.fillStyle = 'rgba(255,209,102,0.20)';
       ctx.beginPath(); ctx.ellipse(cx, py + 56, 24, 7.4, 0, 0, 7); ctx.fill();
     }
-    drawUnitFigure(ctx, u, cx, cy, 0.94, t, { idle: true, dim: u.acted && u !== cur });
+    drawUnitFigure(ctx, u, cx, cy, 1.04, t, { idle: true, dim: u.acted && u !== cur });
     hpBar(ctx, u, cx, py + TILE - 11);
     // level + boss crown + status pips
-    ctx.fillStyle = 'rgba(25,18,36,0.8)'; rr(ctx, px + 3, py + 3, 30, 16, 7); ctx.fill();
-    text(ctx, 'Lv' + u.lvl, px + 18, py + 11.5, 11.5, '#ffe9b8', 'center');
+    ctx.fillStyle = 'rgba(25,18,36,0.8)'; rr(ctx, px + 2, py + 2, 34, 18, 7); ctx.fill();
+    text(ctx, 'Lv' + u.lvl, px + 19, py + 11.5, 12.5, '#ffe9b8', 'center');
     if (u.boss) text(ctx, '♛', px + TILE - 11, py + 12, 19, '#ffd166', 'center');
     let pip = 0;
     if (u.status.burn) { text(ctx, '🔥', px + 12 + pip * 16, py + 30, 13, '#fff', 'center'); pip++; }
@@ -609,18 +609,18 @@ function drawTurnStrip(ctx, G, t) {
   const order = G.queue.filter(u => u.alive);
   const startX = 292, chipW = Math.min(42, 428 / Math.max(1, order.length));
   order.forEach((u, i) => {
-    const x = startX + i * chipW, y = 18;
+    const x = startX + i * chipW, y = 15;
     const isCur = u === cur, done = u.acted;
     ctx.fillStyle = isCur ? '#ffd166' : u.side === 'ally' ? '#dcefe2' : '#f3d9d9';
     if (done) ctx.fillStyle = '#cfc4ae';
-    rr(ctx, x, y, chipW - 4, 46, 9); ctx.fill();
+    rr(ctx, x, y, chipW - 4, 42, 9); ctx.fill();
     ctx.strokeStyle = isCur ? '#b02e2e' : '#a88a5a'; ctx.lineWidth = isCur ? 3 : 1.6; ctx.stroke();
-    ctx.save(); ctx.beginPath(); rr(ctx, x, y, chipW - 4, 46, 9); ctx.clip();
+    ctx.save(); ctx.beginPath(); rr(ctx, x, y, chipW - 4, 42, 9); ctx.clip();
     drawUnitFigure(ctx, u, x + (chipW - 4) / 2, y + 30, 0.52, t, { dim: done });
     ctx.restore();
     if (isCur) text(ctx, '▼', x + (chipW - 4) / 2, y - 2, 13, '#b02e2e', 'center');
   });
-  text(ctx, 'TURN ORDER →', startX, 76, 11.5, '#8a6a3d', 'left', 500);
+  text(ctx, 'TURN ORDER →', startX, 68, 12, '#6b4a26', 'left', 600);
   text(ctx, 'Round ' + G.round, 902, 30, 19, '#8a2e2e', 'right');
   text(ctx, objectiveText(G), 902, 56, 14.5, '#6b4a26', 'right', 500);
 }
@@ -682,27 +682,27 @@ function drawSidePanel(ctx, G, ui, t) {
     if (f.affinity > 0) notes.push('Affinity advantage +2');
     if (f.affinity < 0) notes.push('Affinity disadvantage −2');
     if (bannerAura(G, att)) notes.push('Banner aura +2 ATK');
-    if (notes.length) text(ctx, notes.join(' · '), x + w / 2, y + 70 + 4 * 24, 13, '#2a7a5e', 'center', 600);
-    button(ctx, ui, x + 20, y + 188, 138, 46, 'STRIKE!', 'confirmAttack', { primary: true, size: 20 });
-    button(ctx, ui, x + w - 158, y + 188, 138, 46, 'Back', 'cancelForecast');
+    if (notes.length) text(ctx, notes.join(' · '), x + w / 2, y + 70 + 4 * 24, 13, '#1f6a4e', 'center', 600);
+    button(ctx, ui, x + 20, y + 188, 138, 46, 'Enter · STRIKE!', 'confirmAttack', { primary: true, size: 17 });
+    button(ctx, ui, x + w - 158, y + 188, 138, 46, 'Esc · Back', 'cancelForecast');
     y += 246;
   } else if (G.mode === 'menu' && cur && cur.side === 'ally') {
     const c = CLASSES[cur.cls];
     const foesInRange = ui.attackTiles && ui.attackTiles.some(v => {
       const u = unitAt(G, v.x, v.y); return u && u.side === 'foe';
     });
-    button(ctx, ui, x + 20, y, w - 40, 48, '⚔ Attack', 'menuAttack',
+    button(ctx, ui, x + 20, y, w - 40, 48, '1 · Attack', 'menuAttack',
       { primary: !!foesInRange, disabled: !foesInRange, sub: foesInRange ? 'choose a foe in red' : 'no foe in range' });
     y += 56;
-    button(ctx, ui, x + 20, y, w - 40, 48, '✦ ' + c.skill.name, 'menuSkill',
+    button(ctx, ui, x + 20, y, w - 40, 48, '2 · ' + c.skill.name, 'menuSkill',
       { disabled: cur.cd > 0, sub: cur.cd > 0 ? 'ready in ' + cur.cd + ' rounds' : c.skill.text });
     y += 56;
-    button(ctx, ui, x + 20, y, (w - 48) / 2, 48, '⚑ Banner', 'menuBanner',
+    button(ctx, ui, x + 20, y, (w - 48) / 2, 48, '3 · Banner', 'menuBanner',
       { disabled: G.bannersLeft <= 0, sub: G.bannersLeft + ' left · aura +2' });
-    button(ctx, ui, x + 28 + (w - 48) / 2, y, (w - 48) / 2, 48, '🧪 Draught', 'menuItem',
+    button(ctx, ui, x + 28 + (w - 48) / 2, y, (w - 48) / 2, 48, '4 · Draught', 'menuItem',
       { sub: 'heal & buffs' });
     y += 56;
-    button(ctx, ui, x + 20, y, w - 40, 44, 'Wait  (end turn)', 'menuWait');
+    button(ctx, ui, x + 20, y, w - 40, 44, '5 · Wait  (end turn)', 'menuWait');
     y += 54;
   } else if (G.mode === 'item' && cur) {
     text(ctx, 'Choose a draught', x + w / 2, y + 14, 18, '#8a2e2e', 'center'); y += 34;
@@ -721,6 +721,26 @@ function drawSidePanel(ctx, G, ui, t) {
     text(ctx, 'or click ' + cur.name + ' to act in place.', x + 20, y + 36, 15.5, '#6b4a26', 'left', 500);
     y += 56;
   }
+  // objective progress fills the panel instead of dead space
+  if (y < 548) {
+    const foesLeft = G.units.filter(u => u.side === 'foe' && u.alive).length;
+    const alliesUp = G.units.filter(u => u.side === 'ally' && u.alive).length;
+    const cardY = y + 10, cardH = Math.min(118, 572 - cardY);
+    if (cardH > 62) {
+      ctx.fillStyle = 'rgba(138,90,43,0.10)'; rr(ctx, x + 14, cardY, w - 28, cardH, 12); ctx.fill();
+      ctx.strokeStyle = 'rgba(138,90,43,0.55)'; ctx.lineWidth = 1.6; ctx.stroke();
+      text(ctx, 'Objective', x + 34, cardY + 22, 15, '#8a5a1d', 'left', 600);
+      text(ctx, objectiveText(G), x + w - 34, cardY + 22, 15.5, '#4a2f18', 'right');
+      text(ctx, 'Foes standing', x + 34, cardY + 50, 14.5, '#7a5a33', 'left', 500);
+      text(ctx, '' + foesLeft, x + w - 34, cardY + 50, 15.5, '#b02e2e', 'right');
+      if (cardH > 92) {
+        text(ctx, 'Company standing', x + 34, cardY + 78, 14.5, '#7a5a33', 'left', 500);
+        text(ctx, '' + alliesUp, x + w - 34, cardY + 78, 15.5, '#1f6a4e', 'right');
+        text(ctx, 'Banners in hand', x + 34, cardY + 104, 14.5, '#7a5a33', 'left', 500);
+        text(ctx, '' + G.bannersLeft, x + w - 34, cardY + 104, 15.5, '#4a2f18', 'right');
+      }
+    }
+  }
   // battle log
   const logY = 596;
   ctx.strokeStyle = 'rgba(138,90,43,0.5)'; ctx.lineWidth = 1.4;
@@ -728,7 +748,7 @@ function drawSidePanel(ctx, G, ui, t) {
   G.log.slice(-4).forEach((line, i) => {
     text(ctx, line.length > 44 ? line.slice(0, 43) + '…' : line, x + 20, logY + i * 21, 13, '#6b4a26', 'left', 500);
   });
-  button(ctx, ui, x + 20, 682 - 14, 86, 34, ui.muted ? '🔇' : '🔊', 'mute', { size: 16 });
+  button(ctx, ui, x + 20, 668, 86, 34, ui.muted ? 'Sound off' : 'Sound on', 'mute', { size: 13.5 });
   button(ctx, ui, x + 114, 668, 86, 34, '? Help', 'help', { size: 15 });
   button(ctx, ui, x + 208, 668, 96, 34, '☰ Menu', 'toTitle', { size: 15 });
 }
@@ -770,7 +790,7 @@ function drawTitle(ctx, G, ui, t) {
   button(ctx, ui, 96, 576, 198, 42, ui.permadeath ? '☠ Permadeath: ON' : 'Casual: fallen return', 'togglePerma', { size: 15 });
   button(ctx, ui, 308, 576, 198, 42, '? How to play', 'help', { size: 16 });
   if (ui.hasSave) button(ctx, ui, 880, 600, 330, 52, 'Continue campaign →', 'continue', { primary: true, size: 21 });
-  text(ctx, 'Mouse + keyboard · arrows/WASD move cursor · Enter confirm · Esc back', 640, 694, 15, 'rgba(247,234,210,0.85)', 'center', 500);
+  text(ctx, 'Mouse + keyboard · Enter new campaign · C continue · H help · P permadeath', 640, 694, 15, 'rgba(247,234,210,0.85)', 'center', 500);
 }
 
 function drawIntro(ctx, G, ui, t) {
@@ -780,12 +800,12 @@ function drawIntro(ctx, G, ui, t) {
   const marching = new Set(G.units.filter(u => u.side === 'ally').map(u => u.name));
   const slots = Math.min(m.deploy.length, G.roster.filter(u => u.alive).length);
   panel(ctx, 205, 48, 870, 624, 0.98);
-  text(ctx, 'MISSION ' + (G.mission + 1) + ' OF 12', 640, 84, 16, '#a8722a', 'center', 600);
+  text(ctx, 'MISSION ' + (G.mission + 1) + ' OF 12', 640, 84, 16, '#8a5a1d', 'center', 600);
   text(ctx, m.name, 640, 122, 42, '#8a2e2e', 'center');
   text(ctx, 'Objective: ' + objectiveText(G) + '   ·   Reward ' + m.gold + 'g', 640, 158, 18, '#6b4a26', 'center', 600);
   wrap(ctx, m.intro, 292, 192, 696, 19, '#5a3d20', 27);
-  text(ctx, 'CHOOSE YOUR COMPANY — ' + marching.size + ' OF ' + slots + ' MARCH · TAP A HERO TO SWAP',
-    640, 252, 16, '#a8722a', 'center', 600);
+  text(ctx, 'CHOOSE YOUR COMPANY — ' + marching.size + ' OF ' + slots + ' MARCH · TAP OR ARROWS + SPACE TO SWAP',
+    640, 252, 16, '#8a5a1d', 'center', 600);
   G.roster.forEach((u, i) => {
     const x = 224 + (i % 7) * 120, y = 272 + Math.floor(i / 7) * 104;
     const selected = marching.has(u.name);
@@ -798,10 +818,14 @@ function drawIntro(ctx, G, ui, t) {
       selected ? '#4a2f18' : '#7a6a4d', 'center');
     text(ctx, u.alive ? (u.promoted ? CLASSES[u.cls].promo : CLASSES[u.cls].name) : 'Fallen',
       x + 56, y + 85, 11.5, selected ? '#7a5a33' : '#998763', 'center', 500);
+    if (ui.deployCursor === i) {
+      ctx.strokeStyle = '#2a7a5e'; ctx.lineWidth = 3.4;
+      rr(ctx, x - 4, y - 4, 120, 102, 13); ctx.stroke();
+    }
     if (u.alive && u.name !== 'Sera') ui.buttons.push({ x, y, w: 112, h: 94, action: 'toggleDeploy:' + u.name });
   });
-  text(ctx, '⚑ Plant banners: allies within 2 tiles gain +2 ATK/DEF and heal each round.', 640, 500, 16, '#2a7a5e', 'center', 600);
-  text(ctx, 'The Court will tear them down if it can reach them. Use that.', 640, 524, 16, '#2a7a5e', 'center', 600);
+  text(ctx, '⚑ Plant banners: allies within 2 tiles gain +2 ATK/DEF and heal each round.', 640, 500, 16, '#1f6a4e', 'center', 600);
+  text(ctx, 'The Court will tear them down if it can reach them. Use that.', 640, 524, 16, '#1f6a4e', 'center', 600);
   button(ctx, ui, 470, 548, 340, 56, '⚔  To Battle!', 'beginBattle',
     { primary: true, size: 24, disabled: marching.size !== slots });
 }
@@ -843,7 +867,7 @@ function drawShop(ctx, G, ui, t) {
   text(ctx, 'Mission ' + (G.cleared + 1) + ' awaits · 🪙 ' + G.gold + 'g · ⚑ banners ' + G.banners,
     1216, 64, 19, '#6b4a26', 'right', 600);
   // roster column
-  text(ctx, 'COMPANY — click to select, then buy to equip', 64, 102, 15, '#a8722a', 'left', 600);
+  text(ctx, 'COMPANY — click to select, then buy to equip', 64, 102, 15, '#8a5a1d', 'left', 600);
   G.roster.forEach((u, i) => {
     const x = 54 + (i % 2) * 296, y = 118 + Math.floor(i / 2) * 76;
     const sel = ui.shopSel === u;
@@ -863,7 +887,7 @@ function drawShop(ctx, G, ui, t) {
   });
   // market grid
   const mx = 664;
-  text(ctx, 'MARKET — 36 arms, charms & draughts', mx, 102, 15, '#a8722a', 'left', 600);
+  text(ctx, 'MARKET — 36 arms, charms & draughts', mx, 102, 15, '#8a5a1d', 'left', 600);
   const sel = ui.shopSel;
   ITEMS.forEach((it, i) => {
     const x = mx + (i % 3) * 184, y = 118 + Math.floor(i / 3) * 42;
@@ -898,7 +922,7 @@ function drawHelp(ctx, G, ui) {
     ['Misses', 'The game tells you why: forest cover, too fast, a clean dodge.'],
     ['Growth', 'Kills grant EXP. At level 10, promote in camp for a stronger class form.'],
     ['Permadeath', 'Optional. Fallen heroes are gone for good. Sera falling ends the mission either way.'],
-    ['Keys', 'Arrows/WASD cursor · Enter confirm · Esc back · Space wait · M mute.'],
+    ['Keys', 'Arrows/WASD cursor · 1–5 actions · Enter confirm · Esc back · M mute.'],
   ];
   lines.forEach(([k, v], i) => {
     text(ctx, k, 300, 152 + i * 36, 17, '#8a2e2e', 'left');
