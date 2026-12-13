@@ -815,11 +815,13 @@ function drawTitle(ctx, G, ui, t) {
   line.forEach((cls, i) => {
     drawUnitFigure(ctx, fake(cls), 880 + (i - 2) * 118, 478, cls === 'griffin' ? 1.78 : 1.9, t, { idle: true });
   });
-  ctx.font = '700 92px Fredoka, sans-serif';
+  ctx.font = '800 84px Cinzel, serif';
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  try { ctx.letterSpacing = '3px'; } catch (e) {}
   ctx.strokeStyle = 'rgba(90,30,30,0.65)'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
-  ctx.strokeText('EMBERBANNER', 70, 120);
-  text(ctx, 'EMBERBANNER', 70, 120, 92, '#fff3d6');
+  ctx.strokeText('EMBERBANNER', 70, 118);
+  ctx.fillStyle = '#fff3d6'; ctx.fillText('EMBERBANNER', 70, 118);
+  try { ctx.letterSpacing = '0px'; } catch (e) {}
   text(ctx, 'every banner you plant turns the tide', 70, 178, 30, '#ffd9a0', 'left', 600);
   text(ctx, '14 classes · 12 missions · 36 arms & charms · 49 named foes', 70, 222, 21, '#f7ead2', 'left', 600);
   text(ctx, 'terrain, affinity, flanking, promotions — and a forecast before every strike', 70, 252, 18, '#e8cfae', 'left', 500);

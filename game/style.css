@@ -13,6 +13,11 @@
   src: url('assets/Nunito-500.ttf') format('truetype');
   font-weight: 500 800;
 }
+@font-face {
+  font-family: 'Cinzel';
+  src: url('assets/Cinzel.ttf') format('truetype');
+  font-weight: 400 900;
+}
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
   background: radial-gradient(1200px 700px at 50% 30%, #1d2b3a 0%, #0f172a 55%, #0a0f1e 100%);
